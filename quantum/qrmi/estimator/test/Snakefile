@@ -1,0 +1,22 @@
+# Minimal test for the qrmi/estimator wrapper.
+#     QRMI_WRAPPERS_SIMULATE=1 snakemake -c1
+# On hardware: unset QRMI_WRAPPERS_SIMULATE and supply resource + credentials.
+
+
+rule all:
+    input:
+        "evs.json"
+
+
+rule estimate_bell:
+    input:
+        circuit="state.qasm"
+    output:
+        "evs.json"
+    params:
+        observables=["ZZ", "XX"],
+        resource=None
+    resources:
+        qpu=1
+    wrapper:
+        "file:../"

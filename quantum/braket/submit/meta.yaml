@@ -1,0 +1,21 @@
+name: braket submit
+description: >
+  Submit an OpenQASM 3 circuit to an Amazon Braket device and return the quantum
+  task ARN immediately, without waiting for the result. On AWS devices the ARN is
+  durable, so a later `poll` rule (separate process/job) can recover the task and
+  fetch its result. Together, submit + poll decouple submission from result
+  retrieval.
+url: https://github.com/converged-computing/quantum-wrappers
+authors:
+  - Converged Computing
+input:
+  - circuit: an OpenQASM 3 program file (Braket dialect) with measurements
+output:
+  - JSON: {task_arn, device, shots, state}
+params:
+  - device: an AWS device ARN (recommended). "local[:backend]" runs but its ARN
+    is not recoverable in another process -- use the `run` wrapper for local.
+  - shots: number of shots (default 1000)
+  - s3_bucket / s3_prefix: optional S3 result location for AWS devices
+notes: >
+  Pair with the `poll` wrapper. Use `resources: qpu=1` for real QPUs.

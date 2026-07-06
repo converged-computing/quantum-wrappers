@@ -1,0 +1,69 @@
+# Workflow 02 - Parameter sweep (fan-out / map pattern)
+# =====================================================
+# Sweep a single-qubit Ry(theta) rotation over a grid of angles, sampling each
+# angle as an independent QRMI task, then gather the P(1) curve. `resources: qpu=1`
+# serialises the tasks on one QPU while the DAG stays wide.
+#
+#     QRMI_WRAPPERS_SIMULATE=1 snakemake -c1
+
+configfile: "config.yaml"
+
+import math
+
+NUM_POINTS = config["num_points"]
+ANGLES = [math.pi * i / (NUM_POINTS - 1) for i in range(NUM_POINTS)]
+POINTS = [f"{i:03d}" for i in range(NUM_POINTS)]
+
+
+rule all:
+    input:
+        "results/sweep.json"
+
+
+rule make_circuit:
+    output:
+        "circuits/angle_{point}.qasm"
+    run:
+        theta = ANGLES[int(wildcards.point)]
+        qasm = (
+            'OPENQASM 3.0;\n'
+            'include "stdgates.inc";\n'
+            'bit[1] meas;\n'
+            'qubit[1] q;\n'
+            f'ry({theta}) q[0];\n'
+            'meas[0] = measure q[0];\n'
+        )
+        with open(output[0], "w") as handle:
+            handle.write(qasm)
+
+
+rule sample:
+    input:
+        circuits="circuits/angle_{point}.qasm"
+    output:
+        "results/angle_{point}.json"
+    params:
+        resource=config["resource"],
+        shots=config["shots"]
+    resources:
+        qpu=1
+    wrapper:
+        "file:../../quantum/qrmi/sampler"
+
+
+rule gather:
+    input:
+        expand("results/angle_{point}.json", point=POINTS)
+    output:
+        "results/sweep.json"
+    run:
+        import json
+        curve = []
+        for point, path in zip(POINTS, input):
+            with open(path) as handle:
+                counts = json.load(handle)["results"][0]["counts"]
+            total = sum(counts.values())
+            p1 = counts.get("1", 0) / total
+            curve.append({"theta": ANGLES[int(point)], "prob_one": p1})
+        with open(output[0], "w") as handle:
+            json.dump({"sweep": curve}, handle, indent=2)

@@ -1,0 +1,21 @@
+# Test for the braket/submit wrapper. Submits without waiting. On a local device
+# the returned ARN is not recoverable in another process (that is what `run` is
+# for); against an AWS ARN the task can be recovered by the `poll` wrapper.
+#     snakemake -c1   # runs offline against the local simulator
+
+
+rule all:
+    input:
+        "task.json"
+
+
+rule submit_bell:
+    input:
+        circuit="bell.qasm"
+    output:
+        "task.json"
+    params:
+        device="local:braket_sv",
+        shots=500
+    wrapper:
+        "file:../"

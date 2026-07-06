@@ -1,0 +1,3 @@
+# "local" / "local:braket_sv" for offline, or an AWS device ARN.
+device: "local:braket_sv"
+shots: 2000

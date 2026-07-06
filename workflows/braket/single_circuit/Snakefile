@@ -1,0 +1,46 @@
+# Braket app 01 - Single circuit (linear)
+# =======================================
+# Run one circuit on a Braket device, then post-process.
+#
+# Offline (local Braket simulator, no AWS account):
+#     snakemake -c1
+# On AWS (on-demand simulator or QPU):
+#     snakemake -c1 --config device=arn:aws:braket:::device/quantum-simulator/amazon/sv1
+
+configfile: "config.yaml"
+
+
+rule all:
+    input:
+        "results/summary.json"
+
+
+rule run:
+    input:
+        circuit="bell.qasm"
+    output:
+        "results/counts.json"
+    params:
+        device=config["device"],
+        shots=config["shots"]
+    wrapper:
+        "file:../../../quantum/braket/run"
+
+
+rule summarize:
+    input:
+        "results/counts.json"
+    output:
+        "results/summary.json"
+    run:
+        import json
+        with open(input[0]) as handle:
+            data = json.load(handle)
+        counts = data["counts"]
+        total = sum(counts.values())
+        with open(output[0], "w") as handle:
+            json.dump({
+                "device": data["device"],
+                "top_outcome": max(counts, key=counts.get),
+                "probabilities": {k: v / total for k, v in sorted(counts.items())},
+            }, handle, indent=2)

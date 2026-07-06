@@ -1,0 +1,7 @@
+channels:
+  - conda-forge
+dependencies:
+  - python >=3.11
+  - pip
+  - pip:
+      - "amazon-braket-sdk >=1.90"   # pulls in boto3

@@ -1,0 +1,27 @@
+# Minimal test for the qrmi/sampler wrapper.
+#
+# Runs offline on a local simulator:
+#     QRMI_WRAPPERS_SIMULATE=1 snakemake -c1
+#
+# On real hardware, unset QRMI_WRAPPERS_SIMULATE and provide the resource +
+# credentials (QRMI_RESOURCE_ID / QRMI_IBM_QS_* or a Slurm SPANK allocation):
+#     snakemake -c1
+
+
+rule all:
+    input:
+        "counts.json"
+
+
+rule sample_bell:
+    input:
+        circuits="bell.qasm"
+    output:
+        "counts.json"
+    params:
+        resource=None,
+        shots=1024
+    resources:
+        qpu=1
+    wrapper:
+        "file:../"

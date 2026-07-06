@@ -1,0 +1,4 @@
+# QRMI resource to target. Leave null to use the first resource QRMI reports
+# (what the Slurm SPANK plugin injects). Ignored when QRMI_WRAPPERS_SIMULATE=1.
+resource: null
+shots: 2048

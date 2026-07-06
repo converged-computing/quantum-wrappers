@@ -1,0 +1,38 @@
+# Meta-wrapper test: braket run wrapper -> classical summary (offline).
+#     snakemake -c1
+
+
+rule all:
+    input:
+        "summary.json"
+
+
+rule run:
+    input:
+        circuit="bell.qasm"
+    output:
+        "counts.json"
+    params:
+        device="local:braket_sv",
+        shots=2000
+    wrapper:
+        "file:../../../../quantum/braket/run"
+
+
+rule summarize:
+    input:
+        "counts.json"
+    output:
+        "summary.json"
+    run:
+        import json
+        with open(input[0]) as handle:
+            data = json.load(handle)
+        counts = data["counts"]
+        total = sum(counts.values())
+        with open(output[0], "w") as handle:
+            json.dump({
+                "device": data["device"],
+                "top_outcome": max(counts, key=counts.get),
+                "probabilities": {k: v / total for k, v in sorted(counts.items())},
+            }, handle, indent=2)

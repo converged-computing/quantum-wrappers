@@ -1,0 +1,50 @@
+# Workflow 01 - Single circuit (linear pattern)
+# =============================================
+# Sample one circuit on a QRMI resource, then post-process. The simplest way a
+# quantum task slots into a Snakemake DAG.
+#
+# Offline (local simulator, no QPU/credentials):
+#     QRMI_WRAPPERS_SIMULATE=1 snakemake -c1
+# On hardware (or under the Slurm SPANK plugin):
+#     export QRMI_RESOURCE_ID=ibm_marrakesh   # + QRMI_IBM_QS_* credentials
+#     snakemake -c1
+
+configfile: "config.yaml"
+
+
+rule all:
+    input:
+        "results/summary.json"
+
+
+rule sample:
+    input:
+        circuits="bell.qasm"
+    output:
+        "results/counts.json"
+    params:
+        resource=config["resource"],
+        shots=config["shots"]
+    resources:
+        qpu=1
+    wrapper:
+        "file:../../quantum/qrmi/sampler"
+
+
+rule summarize:
+    input:
+        "results/counts.json"
+    output:
+        "results/summary.json"
+    run:
+        import json
+        with open(input[0]) as handle:
+            data = json.load(handle)
+        counts = data["results"][0]["counts"]
+        total = sum(counts.values())
+        with open(output[0], "w") as handle:
+            json.dump({
+                "backend": data["backend"],
+                "top_outcome": max(counts, key=counts.get),
+                "probabilities": {k: v / total for k, v in sorted(counts.items())},
+            }, handle, indent=2)

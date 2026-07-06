@@ -1,0 +1,16 @@
+name: braket authenticate
+description: >
+  Verify AWS credentials and region for Amazon Braket via STS GetCallerIdentity,
+  reporting the account, IAM ARN, and region. Use as a first "authenticate" rule
+  so a workflow fails fast if credentials are missing.
+url: https://github.com/converged-computing/quantum-wrappers
+authors:
+  - Converged Computing
+input: []
+output:
+  - JSON: {ok, account, arn, region}
+params:
+  - region: AWS region (optional; falls back to AWS_REGION / AWS_DEFAULT_REGION)
+notes: >
+  Requires AWS credentials; there is no offline path. The test is skipped unless
+  credentials are configured.

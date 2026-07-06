@@ -1,0 +1,4 @@
+# Must be an AWS device ARN -- the durable-ARN submit/poll split does not work
+# on the local simulator.
+device: "arn:aws:braket:::device/quantum-simulator/amazon/sv1"
+shots: 1000

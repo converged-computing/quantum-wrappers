@@ -1,0 +1,42 @@
+# Meta-wrapper test: sampler wrapper -> classical summary.
+#     QRMI_WRAPPERS_SIMULATE=1 snakemake -c1
+
+
+rule all:
+    input:
+        "summary.json"
+
+
+rule sample:
+    input:
+        circuits="bell.qasm"
+    output:
+        "counts.json"
+    params:
+        resource=None,
+        shots=2048
+    resources:
+        qpu=1
+    wrapper:
+        "file:../../../../quantum/qrmi/sampler"
+
+
+rule summarize:
+    input:
+        "counts.json"
+    output:
+        "summary.json"
+    run:
+        import json
+        with open(input[0]) as handle:
+            data = json.load(handle)
+        counts = data["results"][0]["counts"]
+        total = sum(counts.values())
+        summary = {
+            "backend": data["backend"],
+            "shots": data["shots"],
+            "top_outcome": max(counts, key=counts.get),
+            "probabilities": {k: v / total for k, v in sorted(counts.items())},
+        }
+        with open(output[0], "w") as handle:
+            json.dump(summary, handle, indent=2)

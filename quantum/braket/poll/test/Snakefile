@@ -1,0 +1,21 @@
+# Test for the braket/poll wrapper. Requires AWS credentials and a real, durable
+# task ARN (local task ARNs are not recoverable across processes). Set:
+#     export BRAKET_TEST_TASK_ARN=arn:aws:braket:...:quantum-task/...
+#     snakemake -c1 --config task_arn=$BRAKET_TEST_TASK_ARN
+# The top-level test harness skips this unless AWS credentials are present.
+
+TASK_ARN = config.get("task_arn", "arn:aws:braket:REGION:ACCOUNT:quantum-task/REPLACE")
+
+
+rule all:
+    input:
+        "result.json"
+
+
+rule poll_task:
+    output:
+        "result.json"
+    params:
+        task_arn=TASK_ARN
+    wrapper:
+        "file:../"

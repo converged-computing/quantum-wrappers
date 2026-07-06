@@ -1,0 +1,50 @@
+# Workflow 03 - Scatter-gather
+# ============================
+# Discover every OpenQASM 3 circuit in circuits/, sample each on a QRMI resource,
+# and gather a batch summary. Dropping a new .qasm file in extends the batch with
+# no code change.
+#
+#     QRMI_WRAPPERS_SIMULATE=1 snakemake -c1
+
+configfile: "config.yaml"
+
+CIRCUITS = glob_wildcards("circuits/{name}.qasm").name
+
+
+rule all:
+    input:
+        "results/batch.json"
+
+
+rule sample:
+    input:
+        circuits="circuits/{name}.qasm"
+    output:
+        "results/{name}.json"
+    params:
+        resource=config["resource"],
+        shots=config["shots"]
+    resources:
+        qpu=1
+    wrapper:
+        "file:../../quantum/qrmi/sampler"
+
+
+rule gather:
+    input:
+        expand("results/{name}.json", name=CIRCUITS)
+    output:
+        "results/batch.json"
+    run:
+        import json, os
+        batch = {}
+        for path in input:
+            name = os.path.splitext(os.path.basename(path))[0]
+            with open(path) as handle:
+                counts = json.load(handle)["results"][0]["counts"]
+            batch[name] = {
+                "top_outcome": max(counts, key=counts.get),
+                "counts": counts,
+            }
+        with open(output[0], "w") as handle:
+            json.dump({"circuits": batch}, handle, indent=2)

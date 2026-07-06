@@ -1,0 +1,20 @@
+name: qrmi estimator
+description: >
+  Run a Qiskit EstimatorV2 primitive on a QRMI-managed quantum resource.
+  Acquires the resource, transpiles the input OpenQASM 3 state-preparation
+  circuit for the backend target, estimates expectation values of the given
+  observables, and releases the resource -- all in one process.
+url: https://github.com/converged-computing/quantum-wrappers
+authors:
+  - Converged Computing
+input:
+  - circuit: one OpenQASM 3 circuit file WITHOUT measurements (state prep only)
+output:
+  - JSON: {backend, observables, expectation_values}
+params:
+  - observables: list of Pauli strings, e.g. ["ZZ", "XX"] (required)
+  - resource: QRMI resource name (optional; defaults to first resource)
+  - optimization_level: transpiler optimization level (default 1)
+notes: >
+  Set QRMI_WRAPPERS_SIMULATE=1 for exact local statevector estimation (test/CI).
+  Pair the rule with `resources: qpu=1` to serialise QPU access.

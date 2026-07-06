@@ -1,0 +1,19 @@
+name: braket poll
+description: >
+  Recover a previously submitted Amazon Braket task by its ARN, poll it to a
+  terminal state, and write the measurement counts. Pairs with the `submit`
+  wrapper; works because a Braket task ARN is durable across processes.
+url: https://github.com/converged-computing/quantum-wrappers
+authors:
+  - Converged Computing
+input:
+  - task: JSON from the `submit` wrapper containing task_arn (or pass params.task_arn)
+output:
+  - JSON: {task_arn, state, counts}
+params:
+  - task_arn: the task ARN (optional if the input JSON provides it)
+  - poll_interval: seconds between state checks (default 2.0)
+  - timeout: max seconds to wait for a terminal state (default 432000 = 5 days)
+notes: >
+  Recovers an AWS task and needs credentials; there is no offline path. The test
+  is skipped unless AWS credentials are present.

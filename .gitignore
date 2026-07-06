@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.snakemake/
+.pytest_cache/
+# generated wrapper/workflow outputs
+**/test/counts.json
+**/test/evs.json
+**/test/summary.json
+**/test/result.json
+**/test/device.json
+**/test/task.json
+**/test/identity.json
+workflows/**/results/
+workflows/**/circuits/angle_*.qasm
+.env

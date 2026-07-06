@@ -1,0 +1,16 @@
+# Test for the braket/device_properties wrapper (offline, local simulator).
+#     snakemake -c1
+
+
+rule all:
+    input:
+        "device.json"
+
+
+rule describe:
+    output:
+        "device.json"
+    params:
+        device="local:braket_sv"
+    wrapper:
+        "file:../"

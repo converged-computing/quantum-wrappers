@@ -1,0 +1,23 @@
+name: qrmi sampler
+description: >
+  Run a Qiskit SamplerV2 primitive on a QRMI-managed quantum resource. Acquires
+  the resource, transpiles the input OpenQASM 3 circuit(s) for the backend
+  target, samples measurement outcomes, and releases the resource -- all in a
+  single process (the correct lifetime for a QRMI lock).
+url: https://github.com/converged-computing/quantum-wrappers
+authors:
+  - Converged Computing
+input:
+  - circuits: one or more OpenQASM 3 circuit files (with measurements)
+output:
+  - JSON with per-circuit measurement counts:
+    {backend, shots, results:[{counts:{bitstring:count}}]}
+params:
+  - resource: QRMI resource name (optional; defaults to the first resource
+    reported by QRMIService, i.e. what the Slurm SPANK plugin injects)
+  - shots: number of shots (default 1024)
+  - optimization_level: transpiler optimization level (default 1)
+notes: >
+  Set QRMI_WRAPPERS_SIMULATE=1 to run on a local Aer simulator instead of real
+  hardware (used by the test case and CI). Pair the rule with `resources: qpu=1`
+  to serialise QPU access across the workflow.

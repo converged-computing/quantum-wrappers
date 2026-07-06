@@ -1,0 +1,27 @@
+# Test for the qrmi/task wrapper. This exercises the raw QRMI lifecycle and
+# therefore needs a real resource + credentials -- there is no simulate path
+# for an opaque provider payload. Provide:
+#     export QRMI_RESOURCE_ID=<backend>
+#     export QRMI_IBM_QS_IAM_APIKEY=... QRMI_IBM_QS_SERVICE_CRN=... QRMI_IBM_QS_ENDPOINT=...
+#     snakemake -c1
+# `payload.json` must contain a valid Qiskit Runtime SamplerV2 input for the
+# target backend. The top-level test harness skips this test without credentials.
+
+
+rule all:
+    input:
+        "result.json"
+
+
+rule run_task:
+    input:
+        payload="payload.json"
+    output:
+        "result.json"
+    params:
+        type="ibm-quantum-system",
+        program_id="sampler"
+    resources:
+        qpu=1
+    wrapper:
+        "file:../"

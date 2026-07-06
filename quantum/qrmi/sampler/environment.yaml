@@ -1,0 +1,11 @@
+channels:
+  - conda-forge
+dependencies:
+  - python >=3.11
+  - pip
+  - pip:
+      - "qrmi[ibm] >=0.13"
+      - "qiskit >=1.3"
+      - "qiskit-ibm-runtime >=0.30"
+      # Only needed for the QRMI_WRAPPERS_SIMULATE test/dev path:
+      - "qiskit-aer >=0.15"

@@ -1,0 +1,22 @@
+name: braket run
+description: >
+  Run one OpenQASM 3 circuit on an Amazon Braket device and collect measurement
+  counts (submit + wait in a single process). Works with the local Braket
+  simulator ("local") for offline development, or any AWS device ARN
+  (on-demand simulators SV1/DM1/TN1, or a QPU) for real execution.
+url: https://github.com/converged-computing/quantum-wrappers
+authors:
+  - Converged Computing
+input:
+  - circuit: an OpenQASM 3 program file (Braket dialect) with measurements
+output:
+  - JSON: {device, shots, task_arn, counts}
+params:
+  - device: "local" / "local:<backend>" (default "local:braket_sv") or an AWS
+    device ARN
+  - shots: number of shots (default 1000)
+  - s3_bucket / s3_prefix: optional S3 result location for AWS devices
+  - poll_timeout / poll_interval: AWS polling controls in seconds
+notes: >
+  device=local needs no AWS credentials and runs entirely offline (used by the
+  test case and CI). Pair with `resources: qpu=1` when targeting a real QPU.

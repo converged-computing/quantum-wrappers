@@ -1,0 +1,16 @@
+name: braket device properties
+description: >
+  Connect to an Amazon Braket device and report a small JSON description of it
+  (name, type, provider, status; queue depth for AWS devices). Useful as a
+  "check the device is online before submitting" gate in a workflow.
+url: https://github.com/converged-computing/quantum-wrappers
+authors:
+  - Converged Computing
+input: []
+output:
+  - JSON: {device, kind, name, status, provider, ...}
+params:
+  - device: "local" / "local:<backend>" (default) or an AWS device ARN
+notes: >
+  The local simulator needs no AWS credentials. Querying an AWS device ARN needs
+  credentials.

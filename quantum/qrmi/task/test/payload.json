@@ -1,0 +1,5 @@
+{
+  "_comment": "Provider-specific Qiskit Runtime SamplerV2 input. Replace with a real payload for your backend before running against hardware.",
+  "pubs": [],
+  "version": 2
+}

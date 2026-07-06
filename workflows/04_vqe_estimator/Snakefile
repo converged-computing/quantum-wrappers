@@ -1,0 +1,29 @@
+# Workflow 04 - Hybrid VQE loop (estimator)
+# =========================================
+# An iterative optimiser proposes parameters and the QPU evaluates <Z0 Z1>; the
+# loop repeats. Because the resource must stay acquired across all iterations,
+# this is ONE rule running a driver that uses QRMI's EstimatorV2 directly (the
+# estimator holds the resource once) -- not per-iteration wrapper rules, which
+# would acquire/release every evaluation. Converges to the exact minimum -1.0.
+#
+#     QRMI_WRAPPERS_SIMULATE=1 snakemake -c1
+
+configfile: "config.yaml"
+
+
+rule all:
+    input:
+        "results/vqe.json"
+
+
+rule optimize:
+    output:
+        "results/vqe.json"
+    params:
+        resource=config["resource"] or "",
+        iters=config["iters"]
+    resources:
+        qpu=1
+    shell:
+        "python scripts/vqe_driver.py --resource '{params.resource}' "
+        "--iters {params.iters} -o {output}"

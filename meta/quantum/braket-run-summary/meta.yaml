@@ -1,0 +1,9 @@
+name: braket run + summary
+description: >
+  A common two-step Amazon Braket workflow: run an OpenQASM 3 circuit on a Braket
+  device (quantum/braket/run), then post-process the counts into outcome
+  probabilities with a plain Python rule. Runs offline against the local Braket
+  simulator.
+url: https://github.com/converged-computing/quantum-wrappers
+authors:
+  - Converged Computing

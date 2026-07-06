@@ -1,0 +1,9 @@
+channels:
+  - conda-forge
+dependencies:
+  - python >=3.11
+  - pip
+  - pip:
+      # Vendor-agnostic core; pick the extra matching your backend, e.g.
+      # qrmi[ibm], qrmi[iqm], qrmi[pasqal]. qrmi[ibm] shown by default.
+      - "qrmi[ibm] >=0.13"

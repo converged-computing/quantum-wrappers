@@ -1,0 +1,45 @@
+# Braket app 03 - Decoupled submit -> poll (AWS)
+# ==============================================
+# Submission and result retrieval as two separate rules (two processes). This is
+# possible on Amazon Braket because a quantum task is addressed by a durable ARN:
+# the `submit` rule records the ARN, and the `poll` rule -- which could run much
+# later, in a different Snakemake invocation or Slurm job -- recovers the task by
+# ARN and fetches the result. (Contrast the QRMI wrappers, where a lock is bound
+# to one process, so a single `run`/`sampler` rule must own the whole task.)
+#
+# Requires AWS credentials and an AWS device ARN:
+#     snakemake -c1 --config device=arn:aws:braket:::device/quantum-simulator/amazon/sv1
+# It does NOT run against the local simulator, whose task ARN is not recoverable
+# in the separate `poll` process.
+
+configfile: "config.yaml"
+
+
+rule all:
+    input:
+        "results/result.json"
+
+
+rule submit:
+    input:
+        circuit="bell.qasm"
+    output:
+        "results/task.json"
+    params:
+        device=config["device"],
+        shots=config["shots"]
+    resources:
+        qpu=1
+    wrapper:
+        "file:../../../quantum/braket/submit"
+
+
+rule poll:
+    input:
+        task="results/task.json"
+    output:
+        "results/result.json"
+    params:
+        poll_interval=2.0
+    wrapper:
+        "file:../../../quantum/braket/poll"

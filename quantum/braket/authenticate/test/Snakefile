@@ -1,0 +1,18 @@
+# Test for the braket/authenticate wrapper. Requires configured AWS credentials
+# (env vars, a shared credentials file, or an instance/role):
+#     snakemake -c1
+# The top-level test harness skips this unless credentials are present.
+
+
+rule all:
+    input:
+        "identity.json"
+
+
+rule authenticate:
+    output:
+        "identity.json"
+    params:
+        region=None
+    wrapper:
+        "file:../"

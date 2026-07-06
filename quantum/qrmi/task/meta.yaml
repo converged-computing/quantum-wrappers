@@ -1,0 +1,25 @@
+name: qrmi task
+description: >
+  Run one raw QRMI Qiskit-primitive task end to end: acquire the resource,
+  Payload.QiskitPrimitive -> task_start, poll task_status, task_result, release.
+  Vendor-agnostic and Qiskit-free -- submits a provider primitive input payload
+  verbatim. Use the sampler/estimator wrappers if you want the input built for
+  you from Qiskit circuits.
+url: https://github.com/converged-computing/quantum-wrappers
+authors:
+  - Converged Computing
+input:
+  - payload: file with the primitive input JSON for the target resource
+    (the string passed to Payload.QiskitPrimitive(input=...))
+output:
+  - JSON: {resource, job_id, status, result}
+params:
+  - resource: QRMI resource name (optional; falls back to QRMI_RESOURCE_ID or
+    the Slurm SLURM_JOB_QPU_RESOURCES variable)
+  - type: resource type text (default "ibm-quantum-system")
+  - program_id: "sampler" (default) or "estimator"
+  - poll_interval: seconds between status checks (default 1.0)
+  - timeout: max seconds to wait for a terminal state (default 3600)
+notes: >
+  Requires a real QRMI resource and credentials; there is no local simulation of
+  an opaque provider payload. Pair with `resources: qpu=1`.

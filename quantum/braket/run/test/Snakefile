@@ -1,0 +1,19 @@
+# Minimal test for the braket/run wrapper (offline, local simulator).
+#     snakemake -c1
+
+
+rule all:
+    input:
+        "counts.json"
+
+
+rule run_bell:
+    input:
+        circuit="bell.qasm"
+    output:
+        "counts.json"
+    params:
+        device="local:braket_sv",
+        shots=1000
+    wrapper:
+        "file:../"

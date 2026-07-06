@@ -1,0 +1,9 @@
+name: qrmi sampler + summary
+description: >
+  A common two-step quantum workflow: sample an OpenQASM 3 circuit on a QRMI
+  resource (quantum/qrmi/sampler), then post-process the counts into outcome
+  probabilities with a plain Python rule. Demonstrates how a QRMI wrapper slots
+  into a normal Snakemake DAG alongside classical steps.
+url: https://github.com/converged-computing/quantum-wrappers
+authors:
+  - Converged Computing
